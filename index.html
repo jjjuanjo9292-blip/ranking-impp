@@ -3,27 +3,219 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ranking Semanal - Alianza IMPP</title>
+    <title>Alianza IMPP - Portal Oficial</title>
 
-    <!-- Librerías de Firebase (Conectan tu página con tu base de datos en la nube) -->
+    <!-- Librerías de Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
     <style>
+        * { box-sizing: border-box; }
+
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background-color: #121826;
             color: #e2e8f0;
             margin: 0;
             padding: 15px;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            color: #38bdf8;
         }
 
         h1 {
             text-align: center;
-            color: #38bdf8;
             margin-bottom: 5px;
         }
 
+        /* =========================================
+           VISTAS (NAVEGACIÓN ENTRE PANTALLAS)
+           ========================================= */
+        .vista {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .vista.activa {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           PANTALLA 1: IDIOMAS Y PANTALLA 2: MENÚ
+           ========================================= */
+        .contenedor-central {
+            max-width: 520px;
+            margin: 40px auto;
+            background-color: #1e293b;
+            padding: 30px 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .subtitulo {
+            color: #94a3b8;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        .grid-idiomas {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-idioma {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-idioma:hover {
+            background-color: #2563eb;
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        .grid-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-menu-opcion {
+            background: linear-gradient(135deg, #1e3a8a, #0f172a);
+            border: 1px solid #38bdf8;
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .btn-menu-opcion.opcion-tabla {
+            background: linear-gradient(135deg, #065f46, #0f172a);
+            border-color: #34d399;
+        }
+
+        .btn-menu-opcion:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+        }
+
+        .btn-menu-desc {
+            font-size: 13px;
+            font-weight: normal;
+            color: #cbd5e1;
+        }
+
+        .btn-secundario {
+            background-color: #334155;
+            color: #e2e8f0;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-secundario:hover {
+            background-color: #475569;
+        }
+
+        /* =========================================
+           PANTALLA 3: REGLAMENTO
+           ========================================= */
+        .contenedor-reglamento {
+            max-width: 820px;
+            margin: 15px auto;
+            background-color: #1e293b;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            line-height: 1.6;
+        }
+
+        .barra-superior {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .bloque-regla {
+            background-color: #0f172a;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            border-left: 4px solid #38bdf8;
+        }
+
+        .bloque-regla h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 17px;
+        }
+
+        .bloque-regla ul {
+            margin: 6px 0;
+            padding-left: 20px;
+        }
+
+        .bloque-regla li {
+            margin-bottom: 6px;
+        }
+
+        .alerta-r1 {
+            color: #fca5a5;
+            font-weight: bold;
+        }
+
+        /* Soporte para idioma Árabe (RTL) */
+        body.rtl .btn-menu-opcion,
+        body.rtl .contenedor-reglamento {
+            text-align: right;
+        }
+        body.rtl .bloque-regla {
+            border-left: none;
+            border-right: 4px solid #38bdf8;
+        }
+        body.rtl .bloque-regla ul {
+            padding-left: 0;
+            padding-right: 20px;
+        }
+
+        /* =========================================
+           PANTALLA 4: TABLA DE PUNTOS (ORIGINAL)
+           ========================================= */
         .estado-conexion {
             text-align: center;
             font-size: 13px;
@@ -90,13 +282,14 @@
         .btn-reiniciar { background-color: #dc2626; }
         .btn-borrar { background-color: #475569; padding: 4px 8px; font-size: 12px; }
 
-        .solo-admin { display: none; } /* Se ocultan hasta ingresar la clave */
+        .solo-admin { display: none; }
 
         .contenedor-tabla {
             overflow-x: auto;
             background-color: #1e293b;
             border-radius: 10px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            direction: ltr; /* Mantiene las columnas numéricas ordenadas */
         }
 
         table {
@@ -149,112 +342,636 @@
         .btn-top1.activo { color: #facc15; }
         .btn-top1:disabled { cursor: default; }
 
-        .check-grande {
-            width: 17px;
-            height: 17px;
-            cursor: pointer;
-            accent-color: #22c55e;
-        }
-
         .total-pts {
             font-size: 15px;
             font-weight: bold;
             color: #4ade80;
             background-color: #0f172a;
         }
-input[type="checkbox"], .check-grande {
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  width: 20px;
-  height: 20px;
-  border: 2px solid #64748b !important;
-  border-radius: 4px;
-  background-color: #1e293b !important;
-  cursor: pointer;
-  display: inline-grid;
-  place-content: center;
-  opacity: 1 !important;
-  filter: none !important;
-}
 
-input[type="checkbox"]:checked,
-input[type="checkbox"]:checked:disabled,
-.check-grande:checked,
-.check-grande:checked:disabled {
-  background-color: #22c55e !important;
-  border-color: #22c55e !important;
-  opacity: 1 !important;
-  filter: none !important;
-}
+        input[type="checkbox"], .check-grande {
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #64748b !important;
+            border-radius: 4px;
+            background-color: #1e293b !important;
+            cursor: pointer;
+            display: inline-grid;
+            place-content: center;
+            opacity: 1 !important;
+            filter: none !important;
+        }
 
-input[type="checkbox"]:checked::after,
-input[type="checkbox"]:checked:disabled::after,
-.check-grande:checked::after,
-.check-grande:checked:disabled::after {
-  content: "✔";
-  color: #ffffff !important;
-  font-size: 14px;
-  font-weight: bold;
-  line-height: 1;
-}
+        input[type="checkbox"]:checked,
+        input[type="checkbox"]:checked:disabled,
+        .check-grande:checked,
+        .check-grande:checked:disabled {
+            background-color: #22c55e !important;
+            border-color: #22c55e !important;
+            opacity: 1 !important;
+            filter: none !important;
+        }
 
-input[type="checkbox"]:disabled,
-.check-grande:disabled {
-  opacity: 1 !important;
-  filter: none !important;
-  cursor: default;
-}
+        input[type="checkbox"]:checked::after,
+        input[type="checkbox"]:checked:disabled::after,
+        .check-grande:checked::after,
+        .check-grande:checked:disabled::after {
+            content: "✔";
+            color: #ffffff !important;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        input[type="checkbox"]:disabled,
+        .check-grande:disabled {
+            opacity: 1 !important;
+            filter: none !important;
+            cursor: default;
+        }
     </style>
 </head>
 <body>
 
-    <h1>🏆 Ranking Semanal - Alianza IMPP</h1>
-    <div class="estado-conexion">
-        <span id="texto-estado">⏳ Conectando con la nube...</span>
-        <span id="badge-modo" class="badge-modo modo-lectura">👀 Solo Lectura</span>
+    <!-- =========================================================
+         PANTALLA 1: SELECCIÓN DE IDIOMA
+         ========================================================= -->
+    <div id="vista-idioma" class="vista activa">
+        <div class="contenedor-central">
+            <h1>🛡️ ALIANZA IMPP</h1>
+            <p class="subtitulo">Select your language / Selecciona tu idioma</p>
+            <div class="grid-idiomas">
+                <button class="btn-idioma" onclick="seleccionarIdioma('es')">🇪🇸 Español</button>
+                <button class="btn-idioma" onclick="seleccionarIdioma('pt')">🇧🇷 Português</button>
+                <button class="btn-idioma" onclick="seleccionarIdioma('en')">🇺🇸 English</button>
+                <button class="btn-idioma" onclick="seleccionarIdioma('ar')">🇸🇦 العربية</button>
+                <button class="btn-idioma" onclick="seleccionarIdioma('ru')">🇷🇺 Русский</button>
+            </div>
+        </div>
     </div>
 
-    <div class="controles">
-        <input type="text" id="buscador" class="buscador" placeholder="🔍 Buscar jugador..." oninput="dibujarTabla()">
-        <button class="btn-ordenar" onclick="ordenarVista()">🏆 Ordenar Ranking</button>
-        <button class="btn-whatsapp" onclick="enviarWhatsApp()">📲 Enviar a WhatsApp</button>
-        <button class="btn-copiar" onclick="copiarRanking()">📋 Copiar Ranking</button>
-        <button class="btn-exportar" onclick="exportarExcel()">📥 Excel (.csv)</button>
-        <button id="btn-modo-admin" class="btn-admin" onclick="alternarAdmin()">🔒 Modo Admin (R4)</button>
+    <!-- =========================================================
+         PANTALLA 2: MENÚ PRINCIPAL (2 OPCIONES)
+         ========================================================= -->
+    <div id="vista-menu" class="vista">
+        <div class="contenedor-central">
+            <h1 id="menu-titulo">🛡️ ALIANZA IMPP</h1>
+            <p id="menu-subtitulo" class="subtitulo">¿Qué deseas consultar hoy?</p>
 
-        <!-- Botones visibles solo para administradores -->
-        <button class="btn-agregar solo-admin" onclick="agregarJugador()">➕ Nuevo Jugador</button>
-        <button class="btn-reiniciar solo-admin" onclick="nuevaSemana()">🔄 Nueva Semana</button>
+            <div class="grid-menu">
+                <button class="btn-menu-opcion" onclick="mostrarVista('vista-reglamento')">
+                    <span id="btn-op-reglamento">📜 Reglamento de Puntos, Rangos y Tren</span>
+                    <span id="desc-op-reglamento" class="btn-menu-desc">Consulta cómo ganar puntos, clasificación R1-R3 y cupos del Tren VIP.</span>
+                </button>
+
+                <button class="btn-menu-opcion opcion-tabla" onclick="mostrarVista('vista-tabla')">
+                    <span id="btn-op-tabla">🏆 Tabla de Puntos Semanal</span>
+                    <span id="desc-op-tabla" class="btn-menu-desc">Ver el ranking en vivo de todos los miembros de la alianza.</span>
+                </button>
+            </div>
+
+            <button class="btn-secundario" onclick="mostrarVista('vista-idioma')" id="btn-cambiar-idioma">🌐 Cambiar idioma</button>
+        </div>
     </div>
 
-    <div class="contenedor-tabla">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th class="col-nombre">Jugador</th>
-                    <th>Base</th>
-                    <th>M1<br>(20)</th>
-                    <th>M2<br>(20)</th>
-                    <th>M3<br>(20)</th>
-                    <th>M4<br>(20)</th>
-                    <th>VS D1<br>(M / ★)</th>
-                    <th>VS D2<br>(M / ★)</th>
-                    <th>VS D3<br>(M / ★)</th>
-                    <th>VS D4<br>(M / ★)</th>
-                    <th>VS D5<br>(M / ★)</th>
-                    <th>VS D6<br>(M / ★)</th>
-                    <th>Donac.<br>(en k)</th>
-                    <th>Tormenta<br>(45)</th>
-                    <th>TOTAL</th>
-                    <th class="solo-admin">Borrar</th>
-                </tr>
-            </thead>
-            <tbody id="cuerpo-tabla"></tbody>
-        </table>
+    <!-- =========================================================
+         PANTALLA 3: REGLAMENTO OFICIAL
+         ========================================================= -->
+    <div id="vista-reglamento" class="vista">
+        <div class="contenedor-reglamento">
+            <div class="barra-superior">
+                <button class="btn-secundario" onclick="mostrarVista('vista-menu')" id="btn-reg-volver">⬅ Volver al Menú</button>
+                <button class="btn-ordenar" onclick="mostrarVista('vista-tabla')" id="btn-reg-ir-tabla">🏆 Ir a la Tabla de Puntos</button>
+            </div>
+            <div id="contenido-reglamento"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         PANTALLA 4: TABLA DE PUNTOS SEMANAL
+         ========================================================= -->
+    <div id="vista-tabla" class="vista">
+        <div class="barra-superior" style="max-width: 1200px; margin: 0 auto 10px auto;">
+            <button class="btn-secundario" onclick="mostrarVista('vista-menu')" id="btn-tab-volver">⬅ Volver al Menú</button>
+            <button class="btn-secundario" onclick="mostrarVista('vista-idioma')" id="btn-tab-idioma">🌐 Idioma</button>
+        </div>
+
+        <h1 id="tabla-titulo">🏆 Ranking Semanal - Alianza IMPP</h1>
+        <div class="estado-conexion">
+            <span id="texto-estado">⏳ Conectando con la nube...</span>
+            <span id="badge-modo" class="badge-modo modo-lectura">👀 Solo Lectura</span>
+        </div>
+
+        <div class="controles">
+            <input type="text" id="buscador" class="buscador" placeholder="🔍 Buscar jugador..." oninput="dibujarTabla()">
+            <button class="btn-ordenar" onclick="ordenarVista()" id="btn-ordenar-txt">🏆 Ordenar Ranking</button>
+            <button class="btn-whatsapp" onclick="enviarWhatsApp()" id="btn-wa-txt">📲 Enviar a WhatsApp</button>
+            <button class="btn-copiar" onclick="copiarRanking()" id="btn-copiar-txt">📋 Copiar Ranking</button>
+            <button class="btn-exportar" onclick="exportarExcel()" id="btn-excel-txt">📥 Excel (.csv)</button>
+            <button id="btn-modo-admin" class="btn-admin" onclick="alternarAdmin()">🔒 Modo Admin (R4)</button>
+
+            <!-- Botones visibles solo para administradores -->
+            <button class="btn-agregar solo-admin" onclick="agregarJugador()" id="btn-agregar-txt">➕ Nuevo Jugador</button>
+            <button class="btn-reiniciar solo-admin" onclick="nuevaSemana()" id="btn-reiniciar-txt">🔄 Nueva Semana</button>
+        </div>
+
+        <div class="contenedor-tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th class="col-nombre" id="th-jugador">Jugador</th>
+                        <th id="th-base">Base</th>
+                        <th>M1<br>(20)</th>
+                        <th>M2<br>(20)</th>
+                        <th>M3<br>(20)</th>
+                        <th>M4<br>(20)</th>
+                        <th>VS D1<br>(M / ★)</th>
+                        <th>VS D2<br>(M / ★)</th>
+                        <th>VS D3<br>(M / ★)</th>
+                        <th>VS D4<br>(M / ★)</th>
+                        <th>VS D5<br>(M / ★)</th>
+                        <th>VS D6<br>(M / ★)</th>
+                        <th id="th-donac">Donac.<br>(en k)</th>
+                        <th id="th-tormenta">Tormenta<br>(45)</th>
+                        <th id="th-total">TOTAL</th>
+                        <th class="solo-admin" id="th-borrar">Borrar</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla"></tbody>
+            </table>
+        </div>
     </div>
 
     <script>
+        // =========================================================
+        // 0. SISTEMA DE IDIOMAS Y NAVEGACIÓN (ES, PT, EN, AR, RU)
+        // =========================================================
+        let idiomaActual = "es";
+
+        const traducciones = {
+            es: {
+                dir: "ltr",
+                menuTitulo: "🛡️ ALIANZA IMPP",
+                menuSub: "Selecciona una opción para continuar:",
+                opReglamento: "📜 Reglamento de Puntos, Rangos y Tren",
+                descReglamento: "Cómo obtener puntos, clasificación R1-R3 y beneficios del Tren VIP.",
+                opTabla: "🏆 Tabla de Puntos Semanal",
+                descTabla: "Consulta el ranking en vivo de todos los miembros de la alianza.",
+                cambiarIdioma: "🌐 Cambiar idioma",
+                volverMenu: "⬅ Volver al Menú",
+                irTabla: "🏆 Ir a la Tabla de Puntos",
+                tablaTitulo: "🏆 Ranking Semanal - Alianza IMPP",
+                conectado: "🟢 Conectado en vivo",
+                soloLectura: "👀 Solo Lectura",
+                modoAdminActivo: "🔓 Modo Admin (Editando)",
+                btnAdminEntrar: "🔒 Modo Admin (R4)",
+                btnAdminSalir: "🔒 Salir de Admin",
+                buscarPh: "🔍 Buscar jugador...",
+                btnOrdenar: "🏆 Ordenar Ranking",
+                btnWa: "📲 Enviar a WhatsApp",
+                btnCopiar: "📋 Copiar Ranking",
+                btnExcel: "📥 Excel (.csv)",
+                btnAgregar: "➕ Nuevo Jugador",
+                btnReiniciar: "🔄 Nueva Semana",
+                thJugador: "Jugador",
+                thBase: "Base",
+                thDonac: "Donac.<br>(en k)",
+                thTormenta: "Tormenta<br>(45)",
+                thTotal: "TOTAL",
+                thBorrar: "Borrar",
+                reglamentoHTML: `
+                    <h2>📜 REGLAMENTO OFICIAL DE PUNTOS, RANGOS Y TREN — ALIANZA IMPP</h2>
+                    <p>Este reglamento establece el sistema semanal de puntuación para premiar el esfuerzo, organizar los rangos internos y asignar los beneficios del Tren de la Alianza de forma justa y transparente.</p>
+
+                    <div class="bloque-regla">
+                        <h3>1. ¿Cómo obtener puntos?</h3>
+                        <p>Los puntos se acumulan de lunes a domingo en cuatro eventos clave:</p>
+                        <ul>
+                            <li><strong>⚔️ Duelo de Alianzas (VS — 6 días):</strong> Se evalúa el puntaje diario alcanzado:
+                                <ul>
+                                    <li>3.6M: <strong>5 puntos</strong></li>
+                                    <li>7.2M: <strong>10 puntos</strong></li>
+                                    <li>15M: <strong>15 puntos</strong></li>
+                                    <li>30M+ / Podio diario: <strong>20 puntos</strong></li>
+                                </ul>
+                            </li>
+                            <li><strong>🔥 Evento Marshall:</strong> <strong>20 puntos</strong> por cada asistencia confirmada (se realizan de 3 a 4 rondas por semana).</li>
+                            <li><strong>🌪️ Tormenta del Desierto:</strong> <strong>45 puntos</strong> por inscripción y participación activa en el evento.</li>
+                            <li><strong>🔬 Donaciones de Tecnología (aporte semanal):</strong>
+                                <ul>
+                                    <li>Menos de 30k: <strong>0 puntos</strong> (no alcanza el mínimo semanal).</li>
+                                    <li>30k a 49k: <strong>15 puntos</strong> (aporte mínimo cumplido).</li>
+                                    <li>50k a 69k: <strong>25 puntos</strong> (aporte intermedio).</li>
+                                    <li>70k a 89k: <strong>35 puntos</strong> (aporte alto).</li>
+                                    <li>90k o más: <strong>45 puntos</strong> (aporte máximo / élite).</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>2. Clasificación de Rangos (R3, R2 y R1)</h3>
+                        <p>Al cierre de cada semana, los miembros (excluyendo cargos fijos de liderazgo R4/R5) se ubican según su puntaje total:</p>
+                        <ul>
+                            <li><strong>🥇 R3 — Élite (100 puntos o más):</strong> Miembros con alto compromiso y participación constante en los eventos de la alianza.</li>
+                            <li><strong>🥈 R2 — Activos (50 a 99 puntos):</strong> Miembros que cumplen con lo básico, pero deben reforzar su participación en VS, Marshall o Tormenta para subir a la élite.</li>
+                            <li><strong>⚠️ R1 — Zona de Riesgo (0 a 49 puntos):</strong> Jugadores con baja o nula actividad. <span class="alerta-r1">Importante: Permanecer en R1 durante dos semanas consecutivas será motivo de expulsión para dar espacio a nuevos reclutas activos.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>3. Beneficio del Tren y Pasajeros VIP (Lunes a Domingo)</h3>
+                        <p>El Tren se asigna por mérito general a los <strong>14 mejores puntajes de toda la alianza</strong> (incluyendo R4 y R5):</p>
+                        <ul>
+                            <li><strong>🚂 Conductores (Top 1 al 7):</strong> Los 7 jugadores con mayor puntaje de la semana conducen el tren en orden de clasificación (Puesto #1 el lunes, #2 el martes, hasta el #7 el domingo).</li>
+                            <li><strong>🎟️ Pasajeros VIP (Top 8 al 14):</strong> Los siguientes 7 mejores puntajes ocupan el asiento VIP garantizado en el mismo orden (Puesto #8 el lunes, #9 el martes, hasta el #14 el domingo).</li>
+                            <li><strong>⚖️ Criterio de Desempate:</strong> En caso de empate en puntos totales en los puestos de corte (especialmente #7 o #14), el cupo se otorga al jugador con mayor puntaje acumulado en el Duelo de Alianzas (VS).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            pt: {
+                dir: "ltr",
+                menuTitulo: "🛡️ ALIANÇA IMPP",
+                menuSub: "Selecione uma opção para continuar:",
+                opReglamento: "📜 Regulamento de Pontos, Cargos e Trem",
+                descReglamento: "Como ganhar pontos, classificação R1-R3 e benefícios do Trem VIP.",
+                opTabla: "🏆 Tabela de Pontos Semanal",
+                descTabla: "Veja o ranking ao vivo de todos os membros da aliança.",
+                cambiarIdioma: "🌐 Mudar idioma",
+                volverMenu: "⬅ Voltar ao Menu",
+                irTabla: "🏆 Ir para a Tabela de Pontos",
+                tablaTitulo: "🏆 Ranking Semanal - Aliança IMPP",
+                conectado: "🟢 Conectado ao vivo",
+                soloLectura: "👀 Somente Leitura",
+                modoAdminActivo: "🔓 Modo Admin (Editando)",
+                btnAdminEntrar: "🔒 Modo Admin (R4)",
+                btnAdminSalir: "🔒 Sair do Admin",
+                buscarPh: "🔍 Buscar jogador...",
+                btnOrdenar: "🏆 Ordenar Ranking",
+                btnWa: "📲 Enviar no WhatsApp",
+                btnCopiar: "📋 Copiar Ranking",
+                btnExcel: "📥 Excel (.csv)",
+                btnAgregar: "➕ Novo Jogador",
+                btnReiniciar: "🔄 Nova Semana",
+                thJugador: "Jogador",
+                thBase: "Base",
+                thDonac: "Doações<br>(em k)",
+                thTormenta: "Tempestade<br>(45)",
+                thTotal: "TOTAL",
+                thBorrar: "Excluir",
+                reglamentoHTML: `
+                    <h2>📜 REGULAMENTO OFICIAL DE PONTOS, CARGOS E TREM — ALIANÇA IMPP</h2>
+                    <p>Este regulamento estabelece o sistema semanal de pontuação para premiar o esforço, organizar os cargos internos e distribuir os benefícios do Trem da Aliança de forma justa e transparente.</p>
+
+                    <div class="bloque-regla">
+                        <h3>1. Como obter pontos?</h3>
+                        <p>Os pontos são acumulados de segunda a domingo em quatro eventos principais:</p>
+                        <ul>
+                            <li><strong>⚔️ Duelo de Alianças (VS — 6 dias):</strong> Avalia-se a pontuação diária atingida:
+                                <ul>
+                                    <li>3.6M: <strong>5 pontos</strong></li>
+                                    <li>7.2M: <strong>10 pontos</strong></li>
+                                    <li>15M: <strong>15 pontos</strong></li>
+                                    <li>30M+ / Pódio diário: <strong>20 pontos</strong></li>
+                                </ul>
+                            </li>
+                            <li><strong>🔥 Evento Marshall:</strong> <strong>20 pontos</strong> por cada presença confirmada (ocorrem de 3 a 4 rodadas por semana).</li>
+                            <li><strong>🌪️ Tempestade do Deserto:</strong> <strong>45 pontos</strong> por inscrição e participação ativa no evento.</li>
+                            <li><strong>🔬 Doações de Tecnologia (contribuição semanal):</strong>
+                                <ul>
+                                    <li>Menos de 30k: <strong>0 pontos</strong> (não atinge o mínimo semanal).</li>
+                                    <li>30k a 49k: <strong>15 pontos</strong> (mínimo semanal cumprido).</li>
+                                    <li>50k a 69k: <strong>25 pontos</strong> (contribuição intermediária).</li>
+                                    <li>70k a 89k: <strong>35 pontos</strong> (contribuição alta).</li>
+                                    <li>90k ou mais: <strong>45 pontos</strong> (contribuição máxima / elite).</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>2. Classificação de Cargos (R3, R2 e R1)</h3>
+                        <p>Ao final de cada semana, os membros (excluindo cargos fixos de liderança R4/R5) são classificados conforme sua pontuação total:</p>
+                        <ul>
+                            <li><strong>🥇 R3 — Elite (100 pontos ou mais):</strong> Membros com alto comprometimento e participação constante nos eventos da aliança.</li>
+                            <li><strong>🥈 R2 — Ativos (50 a 99 pontos):</strong> Membros que cumprem o básico, mas precisam reforçar sua participação no VS, Marshall ou Tempestade para subir à elite.</li>
+                            <li><strong>⚠️ R1 — Zona de Risco (0 a 49 pontos):</strong> Jogadores com baixa ou nenhuma atividade. <span class="alerta-r1">Importante: Permanecer em R1 por duas semanas consecutivas será motivo de expulsão para dar espaço a novos recrutas ativos.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>3. Benefício do Trem e Passageiros VIP (Segunda a Domingo)</h3>
+                        <p>O Trem é atribuído por mérito geral às <strong>14 melhores pontuações de toda a aliança</strong> (incluindo R4 e R5):</p>
+                        <ul>
+                            <li><strong>🚂 Condutores (Top 1 ao 7):</strong> Os 7 jogadores com maior pontuação da semana conduzem o trem em ordem de classificação (1º lugar na segunda, 2º na terça, até o 7º no domingo).</li>
+                            <li><strong>🎟️ Passageiros VIP (Top 8 ao 14):</strong> As 7 melhores pontuações seguintes ocupam o assento VIP garantido na mesma ordem (8º lugar na segunda, 9º na terça, até o 14º no domingo).</li>
+                            <li><strong>⚖️ Critério de Desempate:</strong> Em caso de empate nos pontos totais nas posições de corte (especialmente #7 ou #14), a vaga será dada ao jogador com maior pontuação acumulada no Duelo de Alianças (VS).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            en: {
+                dir: "ltr",
+                menuTitulo: "🛡️ IMPP ALLIANCE",
+                menuSub: "Select an option to continue:",
+                opReglamento: "📜 Points, Ranks & Train Rules",
+                descReglamento: "Learn how to earn points, R1-R3 rank tiers, and VIP Train rewards.",
+                opTabla: "🏆 Weekly Points Table",
+                descTabla: "View the live weekly leaderboard of all alliance members.",
+                cambiarIdioma: "🌐 Change language",
+                volverMenu: "⬅ Back to Menu",
+                irTabla: "🏆 Go to Points Table",
+                tablaTitulo: "🏆 Weekly Ranking - IMPP Alliance",
+                conectado: "🟢 Live Connected",
+                soloLectura: "👀 Read Only",
+                modoAdminActivo: "🔓 Admin Mode (Editing)",
+                btnAdminEntrar: "🔒 Admin Mode (R4)",
+                btnAdminSalir: "🔒 Exit Admin",
+                buscarPh: "🔍 Search player...",
+                btnOrdenar: "🏆 Sort Ranking",
+                btnWa: "📲 Send to WhatsApp",
+                btnCopiar: "📋 Copy Ranking",
+                btnExcel: "📥 Excel (.csv)",
+                btnAgregar: "➕ New Player",
+                btnReiniciar: "🔄 New Week",
+                thJugador: "Player",
+                thBase: "HQ",
+                thDonac: "Tech<br>(in k)",
+                thTormenta: "Desert Storm<br>(45)",
+                thTotal: "TOTAL",
+                thBorrar: "Delete",
+                reglamentoHTML: `
+                    <h2>📜 OFFICIAL RULES: POINTS, RANKS & TRAIN — IMPP ALLIANCE</h2>
+                    <p>These rules establish the weekly scoring system to reward effort, organize internal ranks, and assign Alliance Train benefits fairly and transparently.</p>
+
+                    <div class="bloque-regla">
+                        <h3>1. How to Earn Points?</h3>
+                        <p>Points are accumulated from Monday to Sunday across four key events:</p>
+                        <ul>
+                            <li><strong>⚔️ Alliance Duel (VS — 6 days):</strong> Daily score achieved:
+                                <ul>
+                                    <li>3.6M: <strong>5 points</strong></li>
+                                    <li>7.2M: <strong>10 points</strong></li>
+                                    <li>15M: <strong>15 points</strong></li>
+                                    <li>30M+ / Daily Podium: <strong>20 points</strong></li>
+                                </ul>
+                            </li>
+                            <li><strong>🔥 Marshall's Guard:</strong> <strong>20 points</strong> for each confirmed attendance (3 to 4 rounds per week).</li>
+                            <li><strong>🌪️ Desert Storm:</strong> <strong>45 points</strong> for registration and active participation in the event.</li>
+                            <li><strong>🔬 Tech Donations (weekly contribution):</strong>
+                                <ul>
+                                    <li>Less than 30k: <strong>0 points</strong> (below weekly minimum).</li>
+                                    <li>30k to 49k: <strong>15 points</strong> (minimum met).</li>
+                                    <li>50k to 69k: <strong>25 points</strong> (intermediate contribution).</li>
+                                    <li>70k to 89k: <strong>35 points</strong> (high contribution).</li>
+                                    <li>90k or more: <strong>45 points</strong> (maximum / elite contribution).</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>2. Rank Classification (R3, R2 & R1)</h3>
+                        <p>At the end of each week, members (excluding fixed R4/R5 leadership roles) are placed according to their total score:</p>
+                        <ul>
+                            <li><strong>🥇 R3 — Elite (100 points or more):</strong> Members with high commitment and consistent participation in alliance events.</li>
+                            <li><strong>🥈 R2 — Active (50 to 99 points):</strong> Members who meet the basics but should increase participation in VS, Marshall, or Desert Storm to reach Elite.</li>
+                            <li><strong>⚠️ R1 — Risk Zone (0 to 49 points):</strong> Players with low or no activity. <span class="alerta-r1">Important: Remaining in R1 for two consecutive weeks will result in removal to make room for active recruits.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>3. Train Conductors & VIP Passengers (Monday to Sunday)</h3>
+                        <p>The Train is awarded by overall merit to the <strong>top 14 scores in the entire alliance</strong> (including R4 and R5):</p>
+                        <ul>
+                            <li><strong>🚂 Conductors (Top 1 to 7):</strong> The 7 highest-scoring players drive the train in ranking order (#1 on Monday, #2 on Tuesday, up to #7 on Sunday).</li>
+                            <li><strong>🎟️ VIP Passengers (Top 8 to 14):</strong> The next 7 highest scores receive a guaranteed VIP seat in the same order (#8 on Monday, #9 on Tuesday, up to #14 on Sunday).</li>
+                            <li><strong>⚖️ Tiebreaker Rule:</strong> In case of a tie in total points at cutoff positions (especially #7 or #14), the spot goes to the player with the highest total score in Alliance Duel (VS).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            ar: {
+                dir: "rtl",
+                menuTitulo: "🛡️ تحالف IMPP",
+                menuSub: "اختر خياراً للمتابعة:",
+                opReglamento: "📜 لائحة النقاط والرتب والقطار",
+                descReglamento: "تعرف على كيفية جمع النقاط، تصنيف الرتب R1-R3، ومزايا قطار VIP.",
+                opTabla: "🏆 جدول النقاط الأسبوعي",
+                descTabla: "عرض الترتيب المباشر لجميع أعضاء التحالف.",
+                cambiarIdioma: "🌐 تغيير اللغة",
+                volverMenu: "⬅ العودة للقائمة",
+                irTabla: "🏆 الانتقال لجدول النقاط",
+                tablaTitulo: "🏆 الترتيب الأسبوعي - تحالف IMPP",
+                conectado: "🟢 متصل مباشرة",
+                soloLectura: "👀 للقراءة فقط",
+                modoAdminActivo: "🔓 وضع المشرف (تعديل)",
+                btnAdminEntrar: "🔒 وضع المشرف (R4)",
+                btnAdminSalir: "🔒 خروج من المشرف",
+                buscarPh: "🔍 ابحث عن لاعب...",
+                btnOrdenar: "🏆 ترتيب الجدول",
+                btnWa: "📲 إرسال إلى واتساب",
+                btnCopiar: "📋 نسخ الترتيب",
+                btnExcel: "📥 إكسل (.csv)",
+                btnAgregar: "➕ لاعب جديد",
+                btnReiniciar: "🔄 أسبوع جديد",
+                thJugador: "اللاعب",
+                thBase: "القاعدة",
+                thDonac: "التبرعات<br>(k)",
+                thTormenta: "العاصفة<br>(45)",
+                thTotal: "المجموع",
+                thBorrar: "حذف",
+                reglamentoHTML: `
+                    <h2>📜 اللائحة الرسمية للنقاط والرتب والقطار — تحالف IMPP</h2>
+                    <p>تحدد هذه اللائحة نظام النقاط الأسبوعي لمكافأة الجهد، وتنظيم الرتب الداخلية، وتوزيع مزايا قطار التحالف بعدالة وشفافية.</p>
+
+                    <div class="bloque-regla">
+                        <h3>1. كيف تحصل على النقاط؟</h3>
+                        <p>تُجمع النقاط من الإثنين إلى الأحد في أربعة أحداث رئيسية:</p>
+                        <ul>
+                            <li><strong>⚔️ مبارزة التحالفات (VS — 6 أيام):</strong> يتم تقييم النقاط اليومية المحققة:
+                                <ul>
+                                    <li>3.6M: <strong>5 نقاط</strong></li>
+                                    <li>7.2M: <strong>10 نقاط</strong></li>
+                                    <li>15M: <strong>15 نقطة</strong></li>
+                                    <li>30M+ / الصدارة اليومية: <strong>20 نقطة</strong></li>
+                                </ul>
+                            </li>
+                            <li><strong>🔥 حدث مارشال (Marshall):</strong> <strong>20 نقطة</strong> لكل حضور مؤكد (تُقام 3 إلى 4 جولات أسبوعياً).</li>
+                            <li><strong>🌪️ عاصفة الصحراء:</strong> <strong>45 نقطة</strong> للتسجيل والمشاركة الفعالة في الحدث.</li>
+                            <li><strong>🔬 تبرعات التكنولوجيا (المساهمة الأسبوعية):</strong>
+                                <ul>
+                                    <li>أقل من 30k: <strong>0 نقطة</strong> (لم يبلغ الحد الأدنى الأسبوعي).</li>
+                                    <li>30k إلى 49k: <strong>15 نقطة</strong> (الحد الأدنى مكتمل).</li>
+                                    <li>50k إلى 69k: <strong>25 نقطة</strong> (مساهمة متوسطة).</li>
+                                    <li>70k إلى 89k: <strong>35 نقطة</strong> (مساهمة عالية).</li>
+                                    <li>90k أو أكثر: <strong>45 نقطة</strong> (مساهمة قصوى / نخبة).</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>2. تصنيف الرتب (R3 و R2 و R1)</h3>
+                        <p>في نهاية كل أسبوع، يتم تصنيف الأعضاء (باستثناء مناصب القيادة الثابتة R4/R5) حسب مجموع نقاطهم:</p>
+                        <ul>
+                            <li><strong>🥇 R3 — النخبة (100 نقطة فأكثر):</strong> أعضاء ذوو التزام عالٍ ومشاركة مستمرة في أحداث التحالف.</li>
+                            <li><strong>🥈 R2 — النشطون (50 إلى 99 نقطة):</strong> أعضاء يحققون الأساسيات، لكن عليهم تعزيز مشاركتهم في VS أو مارشال أو العاصفة للصعود للنخبة.</li>
+                            <li><strong>⚠️ R1 — منطقة الخطر (0 إلى 49 نقطة):</strong> لاعبون ذوو نشاط منخفض أو معدوم. <span class="alerta-r1">مهم: البقاء في R1 لمدة أسبوعين متتاليين سيكون سبباً للطرد لإفساح المجال لأعضاء جدد نشطين.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>3. ميزة القطار وركاب VIP (الإثنين إلى الأحد)</h3>
+                        <p>يُمنح القطار بناءً على الجدارة العامة لأفضل <strong>14 نتيجة في التحالف بالكامل</strong> (بما في ذلك R4 و R5):</p>
+                        <ul>
+                            <li><strong>🚂 القادة (المراكز 1 إلى 7):</strong> يقود أفضل 7 لاعبين القطار حسب الترتيب (المركز #1 الإثنين، #2 الثلاثاء، حتى #7 الأحد).</li>
+                            <li><strong>🎟️ ركاب VIP (المراكز 8 إلى 14):</strong> يحصل الـ 7 التالون على مقعد VIP مضمون بنفس الترتيب (المركز #8 الإثنين، #9 الثلاثاء، حتى #14 الأحد).</li>
+                            <li><strong>⚖️ معيار كسر التعادل:</strong> في حال التعادل في النقاط الإجمالية عند مراكز الحسم (خاصة #7 أو #14)، يُمنح المقعد للاعب صاحب أعلى نقاط مجمعة في مبارزة التحالفات (VS).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            ru: {
+                dir: "ltr",
+                menuTitulo: "🛡️ АЛЬЯНС IMPP",
+                menuSub: "Выберите раздел для продолжения:",
+                opReglamento: "📜 Правила очков, рангов и Поезда",
+                descReglamento: "Как зарабатывать очки, ранги R1-R3 и награды VIP-Поезда.",
+                opTabla: "🏆 Еженедельная таблица очков",
+                descTabla: "Смотреть живой рейтинг всех участников альянса.",
+                cambiarIdioma: "🌐 Сменить язык",
+                volverMenu: "⬅ Назад в меню",
+                irTabla: "🏆 Перейти к таблице очков",
+                tablaTitulo: "🏆 Еженедельный рейтинг - Альянс IMPP",
+                conectado: "🟢 Подключено онлайн",
+                soloLectura: "👀 Только чтение",
+                modoAdminActivo: "🔓 Режим Админа (Ред.)",
+                btnAdminEntrar: "🔒 Режим Админа (R4)",
+                btnAdminSalir: "🔒 Выйти из Админа",
+                buscarPh: "🔍 Поиск игрока...",
+                btnOrdenar: "🏆 Сортировать",
+                btnWa: "📲 Отправить в WhatsApp",
+                btnCopiar: "📋 Копировать рейтинг",
+                btnExcel: "📥 Excel (.csv)",
+                btnAgregar: "➕ Новый игрок",
+                btnReiniciar: "🔄 Новая неделя",
+                thJugador: "Игрок",
+                thBase: "База",
+                thDonac: "Вклад<br>(в k)",
+                thTormenta: "Буря<br>(45)",
+                thTotal: "ИТОГО",
+                thBorrar: "Удал.",
+                reglamentoHTML: `
+                    <h2>📜 ОФИЦИАЛЬНЫЕ ПРАВИЛА ОЧКОВ, РАНГОВ И ПОЕЗДА — АЛЬЯНС IMPP</h2>
+                    <p>Данные правила устанавливают еженедельную систему подсчёта очков для поощрения активности, распределения рангов и справедливого назначения мест в Поезде Альянса.</p>
+
+                    <div class="bloque-regla">
+                        <h3>1. Как получить очки?</h3>
+                        <p>Очки накапливаются с понедельника по воскресенье в четырёх ключевых событиях:</p>
+                        <ul>
+                            <li><strong>⚔️ Дуэль Альянсов (VS — 6 дней):</strong> Оценивается ежедневный результат:
+                                <ul>
+                                    <li>3.6M: <strong>5 очков</strong></li>
+                                    <li>7.2M: <strong>10 очков</strong></li>
+                                    <li>15M: <strong>15 очков</strong></li>
+                                    <li>30M+ / Дневной подиум: <strong>20 очков</strong></li>
+                                </ul>
+                            </li>
+                            <li><strong>🔥 Событие Маршал (Marshall):</strong> <strong>20 очков</strong> за каждое подтверждённое участие (проводится 3–4 раза в неделю).</li>
+                            <li><strong>🌪️ Буря в Пустыне:</strong> <strong>45 очков</strong> за регистрацию и активное участие в событии.</li>
+                            <li><strong>🔬 Пожертвования в Технологии (за неделю):</strong>
+                                <ul>
+                                    <li>Менее 30k: <strong>0 очков</strong> (недельный минимум не выполнен).</li>
+                                    <li>30k – 49k: <strong>15 очков</strong> (минимум выполнен).</li>
+                                    <li>50k – 69k: <strong>25 очков</strong> (средний вклад).</li>
+                                    <li>70k – 89k: <strong>35 очков</strong> (высокий вклад).</li>
+                                    <li>90k и более: <strong>45 очков</strong> (максимальный / элитный вклад).</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>2. Распределение рангов (R3, R2 и R1)</h3>
+                        <p>По итогам недели участники (кроме постоянного руководства R4/R5) распределяются по сумме очков:</p>
+                        <ul>
+                            <li><strong>🥇 R3 — Элита (100 очков и более):</strong> Игроки с высокой активностью и постоянным участием в событиях альянса.</li>
+                            <li><strong>🥈 R2 — Активные (50 – 99 очков):</strong> Игроки, выполняющие базовую норму, но которым стоит усилить участие в VS, Маршале или Буре для перехода в Элиту.</li>
+                            <li><strong>⚠️ R1 — Зона риска (0 – 49 очков):</strong> Игроки с низкой или нулевой активностью. <span class="alerta-r1">Важно: пребывание в R1 две недели подряд является основанием для исключения, чтобы освободить место для новых активных игроков.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque-regla">
+                        <h3>3. Поезд Альянса и VIP-пассажиры (Понедельник – Воскресенье)</h3>
+                        <p>Поезд назначается по общим заслугам <strong>14 лучшим игрокам всего альянса</strong> (включая R4 и R5):</p>
+                        <ul>
+                            <li><strong>🚂 Машинисты (Топ 1 – 7):</strong> 7 игроков с наибольшим числом очков ведут поезд по порядку рейтинга (#1 в понедельник, #2 во вторник и до #7 в воскресенье).</li>
+                            <li><strong>🎟️ VIP-пассажиры (Топ 8 – 14):</strong> Следующие 7 лучших игроков получают гарантированное VIP-место в том же порядке (#8 в понедельник, #9 во вторник и до #14 в воскресенье).</li>
+                            <li><strong>⚖️ Критерий при равенстве очков:</strong> При равенстве общих очков на граничных позициях (особенно #7 или #14) место получает игрок с большей суммой очков в Дуэли Альянсов (VS).</li>
+                        </ul>
+                    </div>
+                `
+            }
+        };
+
+        function mostrarVista(idVista) {
+            document.querySelectorAll(".vista").forEach(v => v.classList.remove("activa"));
+            document.getElementById(idVista).classList.add("activa");
+            window.scrollTo(0, 0);
+        }
+
+        function seleccionarIdioma(lang) {
+            idiomaActual = lang;
+            aplicarTraducciones();
+            mostrarVista("vista-menu");
+        }
+
+        function aplicarTraducciones() {
+            const t = traducciones[idiomaActual];
+            document.body.dir = t.dir;
+            document.body.classList.toggle("rtl", t.dir === "rtl");
+
+            // Menú
+            document.getElementById("menu-titulo").textContent = t.menuTitulo;
+            document.getElementById("menu-subtitulo").textContent = t.menuSub;
+            document.getElementById("btn-op-reglamento").textContent = t.opReglamento;
+            document.getElementById("desc-op-reglamento").textContent = t.descReglamento;
+            document.getElementById("btn-op-tabla").textContent = t.opTabla;
+            document.getElementById("desc-op-tabla").textContent = t.descTabla;
+            document.getElementById("btn-cambiar-idioma").textContent = t.cambiarIdioma;
+
+            // Reglamento
+            document.getElementById("btn-reg-volver").textContent = t.volverMenu;
+            document.getElementById("btn-reg-ir-tabla").textContent = t.irTabla;
+            document.getElementById("contenido-reglamento").innerHTML = t.reglamentoHTML;
+
+            // Tabla
+            document.getElementById("btn-tab-volver").textContent = t.volverMenu;
+            document.getElementById("btn-tab-idioma").textContent = t.cambiarIdioma;
+            document.getElementById("tabla-titulo").textContent = t.tablaTitulo;
+            document.getElementById("buscador").placeholder = t.buscarPh;
+            document.getElementById("btn-ordenar-txt").textContent = t.btnOrdenar;
+            document.getElementById("btn-wa-txt").textContent = t.btnWa;
+            document.getElementById("btn-copiar-txt").textContent = t.btnCopiar;
+            document.getElementById("btn-excel-txt").textContent = t.btnExcel;
+            document.getElementById("btn-agregar-txt").textContent = t.btnAgregar;
+            document.getElementById("btn-reiniciar-txt").textContent = t.btnReiniciar;
+
+            document.getElementById("th-jugador").textContent = t.thJugador;
+            document.getElementById("th-base").textContent = t.thBase;
+            document.getElementById("th-donac").innerHTML = t.thDonac;
+            document.getElementById("th-tormenta").innerHTML = t.thTormenta;
+            document.getElementById("th-total").textContent = t.thTotal;
+            document.getElementById("th-borrar").textContent = t.thBorrar;
+
+            actualizarInterfazAdmin();
+        }
+
         // =========================================================
         // 1. CONFIGURACIÓN DE FIREBASE Y CLAVE DE ADMIN
         // =========================================================
@@ -268,16 +985,13 @@ input[type="checkbox"]:disabled,
             appId: "1:272250260191:web:c70c60ede6604492e1b76a"
         };
 
-        // Inicializamos Firebase y apuntamos a la carpeta "jugadores" en la nube
         firebase.initializeApp(firebaseConfig);
         const dbRef = firebase.database().ref("alianza_impp/jugadores");
 
-        // Clave para desbloquear la edición (puedes cambiarla cuando quieras)
         const CLAVE_ADMIN = "IMPP2026";
         let esAdmin = false;
         let jugadores = [];
 
-        // Lista inicial de tus 96 jugadores (solo se usa la primera vez si la nube está vacía)
         const listaInicial = [
             { nombre: "Jossan19 R4", base: 30 }, { nombre: "viper raj R4", base: 30 },
             { nombre: "Amtilans R4", base: 30 }, { nombre: "Mbambalekwe R4", base: 30 },
@@ -330,7 +1044,7 @@ input[type="checkbox"]:disabled,
         ];
 
         // =========================================================
-        // 2. REGLAS DE PUNTUACIÓN (Igual que tu PSeInt)
+        // 2. REGLAS DE PUNTUACIÓN
         // =========================================================
         function calcularPuntosVS(millones, esTop1) {
             let pts = 0;
@@ -370,13 +1084,12 @@ input[type="checkbox"]:disabled,
         // =========================================================
         dbRef.on("value", (snapshot) => {
             const datos = snapshot.val();
-            document.getElementById("texto-estado").textContent = "🟢 Conectado en vivo";
+            document.getElementById("texto-estado").textContent = traducciones[idiomaActual].conectado;
 
             if (datos) {
                 jugadores = Array.isArray(datos) ? datos : Object.values(datos);
                 dibujarTabla();
             } else {
-                // Primera vez: subimos los 96 jugadores a Firebase
                 jugadores = listaInicial.map((item, idx) => ({
                     id: idx + 1,
                     nombre: item.nombre,
@@ -388,6 +1101,7 @@ input[type="checkbox"]:disabled,
                     tormenta: false
                 }));
                 guardarEnNube();
+                dibujarTabla();
             }
         });
 
@@ -415,19 +1129,20 @@ input[type="checkbox"]:disabled,
         }
 
         function actualizarInterfazAdmin() {
+            const t = traducciones[idiomaActual];
             const badge = document.getElementById("badge-modo");
             const btnAdmin = document.getElementById("btn-modo-admin");
             const elementosAdmin = document.querySelectorAll(".solo-admin");
 
             if (esAdmin) {
-                badge.textContent = "🔓 Modo Admin (Editando)";
+                badge.textContent = t.modoAdminActivo;
                 badge.className = "badge-modo modo-admin";
-                btnAdmin.textContent = "🔒 Salir de Admin";
+                btnAdmin.textContent = t.btnAdminSalir;
                 elementosAdmin.forEach(el => el.style.display = el.tagName === "TH" ? "table-cell" : "inline-block");
             } else {
-                badge.textContent = "👀 Solo Lectura";
+                badge.textContent = t.soloLectura;
                 badge.className = "badge-modo modo-lectura";
-                btnAdmin.textContent = "🔒 Modo Admin (R4)";
+                btnAdmin.textContent = t.btnAdminEntrar;
                 elementosAdmin.forEach(el => el.style.display = "none");
             }
             dibujarTabla();
@@ -476,10 +1191,10 @@ input[type="checkbox"]:disabled,
                 fila.innerHTML = `
                     <td>${contador}</td>
                     <td class="col-nombre">
-    ${esAdmin 
-        ? `<input type="text" class="input-nombre" value="${j.nombre.replace(/"/g, '&quot;')}" onchange="cambiarNombre(${i}, this.value)">` 
-        : j.nombre}
-</td>
+                        ${esAdmin
+                            ? `<input type="text" class="input-nombre" value="${j.nombre.replace(/"/g, '&quot;')}" onchange="cambiarNombre(${i}, this.value)">`
+                            : j.nombre}
+                    </td>
                     <td><input type="number" class="input-base" value="${j.base}" ${deshabilitado} onchange="cambiarBase(${i}, this.value)"></td>
                     ${htmlMarshall}
                     ${htmlVS}
@@ -497,15 +1212,15 @@ input[type="checkbox"]:disabled,
         // 6. EDICIÓN DE DATOS (Solo si esAdmin = true)
         // =========================================================
         function cambiarNombre(i, val) {
-    const nuevoNombre = val.trim();
-    if (!nuevoNombre) {
-        alert("⚠️ El nombre del jugador no puede quedar vacío.");
-        dibujarTabla();
-        return;
-    }
-    jugadores[i].nombre = nuevoNombre;
-    guardarEnNube();
-}
+            const nuevoNombre = val.trim();
+            if (!nuevoNombre) {
+                alert("⚠️ El nombre del jugador no puede quedar vacío.");
+                dibujarTabla();
+                return;
+            }
+            jugadores[i].nombre = nuevoNombre;
+            guardarEnNube();
+        }
         function cambiarBase(i, val) { jugadores[i].base = Number(val) || 0; guardarEnNube(); }
         function cambiarMarshall(i, m, checked) { jugadores[i].marshall[m] = checked; guardarEnNube(); }
         function cambiarVS(i, d, val) { jugadores[i].vs[d] = parseFloat(val) || 0; guardarEnNube(); }
@@ -559,7 +1274,6 @@ input[type="checkbox"]:disabled,
         // 7. ENVIAR TABLA DE POSICIONES (WhatsApp, Copiar y Excel)
         // =========================================================
         function generarTextoRanking() {
-            // Creamos una copia ordenada de mayor a menor sin alterar la tabla original
             const ranking = [...jugadores].sort((a, b) => calcularTotalJugador(b) - calcularTotalJugador(a));
             const fecha = new Date().toLocaleDateString('es-CO');
 
